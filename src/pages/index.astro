@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SchemaBrowser from "../components/SchemaBrowser";
+export const prerender = true;
+---
+
+<BaseLayout title="New tab · Pod Guts">
+  <SchemaBrowser client:load />
+</BaseLayout>

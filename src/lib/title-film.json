@@ -1,0 +1,14 @@
+{
+  "wide": {
+    "columns": 186,
+    "rows": 24,
+    "across": 20,
+    "file": "pod-guts-wide-120.png"
+  },
+  "tall": {
+    "columns": 98,
+    "rows": 50,
+    "across": 20,
+    "file": "pod-guts-tall-120.png"
+  }
+}

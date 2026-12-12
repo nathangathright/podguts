@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: #0a0a0a;
+  --color-foreground: #ededed;
+  --color-muted: #171717;
+  --color-muted-foreground: #a1a1a1;
+  --color-border: #303030;
+  --color-input: #353535;
+  --color-accent: #272727;
+  --color-accent-foreground: #fafafa;
+  --color-primary: #ededed;
+  --color-primary-foreground: #111111;
+  --color-ring: #a1a1a1;
+  --color-destructive: #ff8585;
+}
+
+.browser-tab > [role="tab"] {
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-muted-foreground);
+}
+
+.browser-tab > [role="tab"]:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -3px;
+}
+
+.browser-tab[data-active] {
+  z-index: 1;
+  background: var(--color-muted);
+  box-shadow: inset 0 1px var(--color-border), inset 1px 0 var(--color-border), inset -1px 0 var(--color-border);
+}
+
+.browser-tab[data-active] > [role="tab"],
+.browser-tab:hover > [role="tab"] {
+  color: var(--color-foreground);
+}
+
+/* Continue the toolbar edge around the two lower corners of the selected tab. */
+.browser-tab[data-active]::before,
+.browser-tab[data-active]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at top left, transparent 5px, var(--color-border) 5.5px, var(--color-muted) 6.5px);
+}
+
+.browser-tab[data-active]::before { right: 100%; }
+.browser-tab[data-active]::after { left: 100%; transform: scaleX(-1); }
+
+.browser-tab:not([data-active]):not(:has(+ [data-active]))::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 14px;
+  border-right: 1px solid var(--color-border);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .browser-tab:not([data-active], :hover, :focus-within) > [data-slot="button"] {
+    opacity: 0;
+  }
+}
+
+:root { color-scheme: dark; background: var(--color-background); }
+body { margin: 0; }
+[data-slot="tabs"] > header { padding-top: env(safe-area-inset-top); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.new-tab-scene { position: absolute; inset: 0; overflow: hidden; background: #08090c; }
+.scene-backdrop, .scene-backdrop img, .scene-film, .scene-film canvas {
+  position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover;
+}
+.scene-backdrop { opacity: .68; }
+.scene-title {
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none;
+  background: radial-gradient(ellipse 65% 49% at center, #08090ce8 0%, #08090cb8 52%, #08090c00 100%);
+}
+.scene-title-art { position: relative; display: block; width: min(84%, 1560px); }
+.scene-title img { display: block; width: 100%; max-height: 65dvh; object-fit: contain; }
+.scene-title-film, .scene-title-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.scene-title-film { visibility: hidden; }
+.new-tab-scene[data-animated="canvas"] .scene-title-film { visibility: visible; }
+.new-tab-scene[data-animated="gpu"] .scene-backdrop { opacity: 1; }
+.new-tab-scene[data-animated="gpu"] .scene-title { background: none; }
+.new-tab-scene[data-animated] .scene-title picture { opacity: 0; }
+@media (orientation: portrait) {
+  .scene-title { background: radial-gradient(ellipse 87% 49% at center, #08090cee 5%, #08090cab 66%, transparent 100%); }
+  .scene-title-art { width: 88%; }
+}
+.new-tab-scene .scene-playback {
+  position: absolute; right: max(16px,env(safe-area-inset-right)); bottom: max(16px,env(safe-area-inset-bottom));
+  width: 40px; height: 40px; border-radius: 50%; color: #c6cbd2; background: #0a0b0ed9; border: 1px solid #43454a;
+}
+.new-tab-scene .scene-playback:hover { color: white; border-color: #888b90; }

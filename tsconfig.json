@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "files": [".cloudflare/types/index.d.ts"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] },
+    "verbatimModuleSyntax": false
+  }
+}

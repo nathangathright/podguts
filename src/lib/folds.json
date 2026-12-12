@@ -1,0 +1,22 @@
+{
+  "frames": 960,
+  "fps": 120,
+  "cellWidth": 12,
+  "cellHeight": 20,
+  "glyphCount": 95,
+  "colors": 36,
+  "formats": {
+    "wide": {
+      "columns": 192,
+      "rows": 64,
+      "across": 20,
+      "file": "wide-120.png"
+    },
+    "tall": {
+      "columns": 86,
+      "rows": 94,
+      "across": 24,
+      "file": "tall-120.png"
+    }
+  }
+}
