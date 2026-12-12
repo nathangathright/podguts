@@ -1,5 +1,5 @@
 import type { DiffResult } from "./format-schema-diff";
-import { validateUrl } from "./url-validator";
+import { validateUrl } from "./url-validator.ts";
 
 export interface BrowserTab {
   id: string;
@@ -32,17 +32,21 @@ export function tabLabel(url: string): string {
 
 const storageKey = "pod-guts.tabs.v1";
 
-// Only addresses are saved. Freshly opened deep links always show the requested page.
 export function restoreTabs(initialUrl: string) {
   const initial = createTab(initialUrl);
   try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
-    if (Array.isArray(saved?.urls) && saved.urls.every((url: unknown) => typeof url === "string")) {
-      const urls: string[] = saved.urls;
-      const index = urls[saved.active] === initial.draft ? saved.active : urls.indexOf(initial.draft);
-      const tabs = urls.map((url, i) => i === index ? initial : createTab(url));
-      if (index < 0) tabs.push(initial);
-      return { tabs, active: initial.id };
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? sessionStorage.getItem(storageKey) ?? "null");
+    if (Array.isArray(saved?.urls) && saved.urls.length && saved.urls.every((url: unknown) => typeof url === "string")) {
+      const tabs = (saved.urls as string[]).map((url, index) => {
+        const tab = createTab(url);
+        if (typeof saved.drafts?.[index] === "string") tab.draft = saved.drafts[index];
+        return tab;
+      });
+      const selected = tabs[Number.isInteger(saved.active) ? saved.active : 0] ?? tabs[0];
+      if (!initialUrl || selected.history[0].url === initial.draft) return { tabs, active: selected.id };
+      const match = tabs.find(tab => tab.history[0].url === initial.draft);
+      if (match) return { tabs, active: match.id };
+      return { tabs: [...tabs, initial], active: initial.id };
     }
   } catch {
     // Storage can be unavailable or contain an older session.
@@ -50,12 +54,17 @@ export function restoreTabs(initialUrl: string) {
   return { tabs: [initial], active: initial.id };
 }
 
-export function saveTabs(tabs: BrowserTab[], active: string) {
+export function serializeTabs(tabs: BrowserTab[], active: string) {
+  return JSON.stringify({
+    urls: tabs.map(tab => tab.history[tab.index].url),
+    drafts: tabs.map(tab => tab.draft),
+    active: tabs.findIndex(tab => tab.id === active),
+  });
+}
+
+export function saveTabs(snapshot: string) {
   try {
-    sessionStorage.setItem(storageKey, JSON.stringify({
-      urls: tabs.map((tab) => tab.history[tab.index].url),
-      active: tabs.findIndex((tab) => tab.id === active),
-    }));
+    localStorage.setItem(storageKey, snapshot);
   } catch {
     // In-memory tabs also work when the browser disables storage.
   }
