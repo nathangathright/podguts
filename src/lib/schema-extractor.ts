@@ -37,19 +37,7 @@ const RSS_TYPES = new Set([
   "text/xml",
 ]);
 
-export async function extractSchemas(url: string): Promise<ExtractionResult> {
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": "PodGuts/1.0",
-      Accept: "text/html",
-    },
-    redirect: "follow",
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch URL: ${response.status} ${response.statusText}`);
-  }
-
+export async function extractSchemas(url: string, html: string): Promise<ExtractionResult> {
   const rawJsonLd: string[] = [];
   const feedHints: FeedHint[] = [];
   const audioHints: AudioHint[] = [];
@@ -75,8 +63,8 @@ export async function extractSchemas(url: string): Promise<ExtractionResult> {
     })
     .on("link[rel]", {
       element(el) {
-        const rel = el.getAttribute("rel") ?? "";
-        const type = el.getAttribute("type") ?? "";
+        const rel = (el.getAttribute("rel") ?? "").toLowerCase();
+        const type = (el.getAttribute("type") ?? "").toLowerCase().split(";")[0].trim();
         const href = el.getAttribute("href");
 
         if (!href) return;
@@ -85,7 +73,7 @@ export async function extractSchemas(url: string): Promise<ExtractionResult> {
         const isAlternate = rel.split(/\s+/).includes("alternate");
         if (isAlternate && RSS_TYPES.has(type)) {
           feedHints.push({
-            url: href,
+            url: URL.parse(href, url)?.href ?? href,
             title: el.getAttribute("title") ?? undefined,
             source: "link-alternate",
           });
@@ -111,7 +99,7 @@ export async function extractSchemas(url: string): Promise<ExtractionResult> {
     });
 
   // Consume the response through HTMLRewriter
-  const rewritten = rewriter.transform(response);
+  const rewritten = rewriter.transform(new Response(html));
   await rewritten.text();
 
   const allEntities: SchemaEntity[] = [];

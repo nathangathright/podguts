@@ -1,9 +1,12 @@
+import type { InspectedFeed } from "./feed-report";
 import { getStarterTemplate } from "./schema-templates.ts";
-import type { SchemaAnalysis, SchemaEntity } from "./types";
+import type { AnalyzeResponse, SchemaAnalysis, SchemaEntity } from "./types";
 
-export type DiffResult =
-  | { error: string }
-  | { oldContent: string; newContent: string; newTitle?: string };
+export interface WebsiteDiff { oldContent: string; newContent: string; newTitle?: string }
+
+export type InspectionResult =
+  | { error: string; errorCode?: AnalyzeResponse["errorCode"] }
+  | { website?: WebsiteDiff; feed?: InspectedFeed };
 
 export function formatSchemaForDiff(entity: SchemaEntity): string {
   return JSON.stringify(entity, (_key, value) => {
@@ -15,7 +18,7 @@ export function formatSchemaForDiff(entity: SchemaEntity): string {
   }, 2);
 }
 
-export function createSchemaDiff(analysis: SchemaAnalysis): DiffResult {
+export function createSchemaDiff(analysis: SchemaAnalysis): WebsiteDiff {
   if (!analysis.hasPodcastSchema) {
     const template = getStarterTemplate({ ...analysis.feedData, url: analysis.url });
     return {

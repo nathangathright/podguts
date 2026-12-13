@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Pod Guts",
   "short_name": "Pod Guts",
-  "description": "Compare a podcast website’s structured data with its RSS feed.",
+  "description": "Validate a podcast RSS feed and inspect its website’s structured data.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

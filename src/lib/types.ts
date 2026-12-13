@@ -1,3 +1,4 @@
+import type { InspectedFeed } from "./feed-report";
 import type { PodcastPerson } from "@podlink/parser/src/types/tags.js";
 
 export type { PodcastPerson };
@@ -82,7 +83,9 @@ export interface SchemaAnalysis {
 }
 
 export interface AnalyzeResponse {
+  feed?: InspectedFeed;
   success: boolean;
   error?: string;
+  errorCode?: "document_too_large";
   data?: SchemaAnalysis;
 }
