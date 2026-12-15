@@ -36,6 +36,23 @@ test("co-hosts, guests and production roles stay distinct, including several cre
   assert.equal(guests.author, undefined);
 });
 
+test("the TrueFans joint Person byline resolves only when both hosts are identified", () => {
+  const author = { "@type": "Person", name: "James Cridland and Sam Sethi" };
+  const entity = { "@type": "PodcastSeries", author };
+  const james = { name: "James Cridland", href: "https://james.cridland.net", role: "host" };
+  const sam = { name: "Sam Sethi", href: "https://podid.org/samsethi", role: "host" };
+  const feed = { author: author.name, people: [sam, james] };
+  const result = recommend(entity, feed);
+  assert.deepEqual(result.recommended.author, [
+    { "@type": "Person", name: james.name, url: james.href },
+    { "@type": "Person", name: sam.name, url: sam.href },
+  ]);
+  assert.deepEqual(result.original.author, author);
+  assert.deepEqual(recommend(entity, { people: [james] }).recommended.author, author);
+  const linked = { ...author, "@id": "#authors" };
+  assert.deepEqual(recommend({ ...entity, author: linked }, feed).recommended.author, linked);
+});
+
 test("published authors keep explicit metadata, structured name parts, organizations and references", () => {
   const author = { "@type": "Person", name: "Dr. Ana María del Río, PhD", givenName: "Ana María", familyName: "del Río",
     image: "https://example.com/own.jpg", sameAs: ["https://example.org/ana"] };
