@@ -28,6 +28,8 @@ function links(node: Node) {
 }
 
 const surnameParticle = /^(?:al|bin|da|das|de|del|della|den|der|di|dos|du|el|la|le|van|von|y)$/iu;
+const bylineSeparator = /\s+(?:and|&)\s+|\s*;\s*/iu;
+const hostRole = /^(?:host|co[- ]?host)$/;
 const honorific = /^(?:(?:dr|prof|mr|mrs|ms|miss|rev)\.?\s+)+/iu;
 const suffix = /(?:\s+(?:jr|sr|ii|iii|iv|ph\.?d|m\.?d|mba)\.?)+$/iu;
 const organization = /(?:https?:\/\/|\b[\w-]+\.(?:com|org|net|fm)\b|\b(?:inc|llc|ltd|network|media|studios?|productions?|radio|foundation|university|podcasts?)\b)/iu;
@@ -64,7 +66,7 @@ function bylineAuthors(value: string): Node[] {
   const byline = emailCredit ? emailCredit[1].trim() : raw;
   if (!byline) return [];
   if (/^[^\s@]+@[^\s@]+$/u.test(byline)) return [];
-  const parts = byline.split(/\s+(?:and|&)\s+|\s*;\s*/iu);
+  const parts = byline.split(bylineSeparator);
   if (parts.length > 1 && parts.every((part) => part.trim().includes(" "))) {
     return parts.flatMap(bylineAuthors);
   }
@@ -122,14 +124,30 @@ export function buildPersonCredits(entity: Node, source?: PeopleCredits, graph: 
     }
     if (hasType(value, "Person") || (!value["@type"] && (
       value.name || value.givenName || people.some((node) => node["@id"] && node["@id"] === value["@id"])
-    ))) return [enrich(value)];
+    ))) {
+      const names = text(value.name).split(bylineSeparator);
+      if (names.length === 1) return [enrich(value)];
+
+      // A shared ID, profile or other published metadata cannot be assigned to either host.
+      if (Object.keys(value).some((key) => key !== "name" && key !== "@type") ||
+          Array.isArray(value["@type"])) return [value];
+      const authors: Node[] = [];
+      for (const name of names) {
+        const matches = credits.filter(({ person, role }) =>
+          hostRole.test(role) && text(person.name).toLowerCase() === name.toLowerCase());
+        if (matches.length !== 1) return [value];
+        const person = matches[0].person;
+        authors.push({ ...enrich(person), name: person.name });
+      }
+      return authors;
+    }
     return [value];
   }
 
   const tagged = credits.map((credit) => ({ ...credit, person: enrich(credit.person) }));
   const hosts: Node[] = [];
   for (const { person, role } of tagged) {
-    if (/^(?:host|co[- ]?host)$/.test(role) && !hosts.some((host) => samePerson(host, person))) hosts.push(person);
+    if (hostRole.test(role) && !hosts.some((host) => samePerson(host, person))) hosts.push(person);
   }
 
   const explicit = list(entity.author);
